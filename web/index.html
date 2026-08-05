@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Go WebSocket Chat</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; }
+    #log { border: 1px solid #ccc; height: 300px; overflow-y: auto; padding: 8px; margin-bottom: 8px; }
+    #log div { margin-bottom: 4px; }
+    #log b { color: #2563eb; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; padding: 8px; }
+    button { padding: 8px 16px; }
+  </style>
+</head>
+<body>
+  <h2>Go WebSocket Chat</h2>
+  <div id="log"></div>
+  <form id="form">
+    <input id="input" autocomplete="off" placeholder="Type a message..." />
+    <button>Send</button>
+  </form>
+
+  <script>
+    const username = prompt("Your name?") || "anonymous";
+    const log = document.getElementById("log");
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+
+    // Note the ws:// scheme, not http:// - this is a plain-text websocket
+    // for local dev. In production behind TLS you'd use wss://.
+    const ws = new WebSocket(`ws://${location.host}/ws?username=${encodeURIComponent(username)}`);
+
+    ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+      const div = document.createElement("div");
+      const time = new Date(msg.sent_at).toLocaleTimeString();
+      div.innerHTML = `<b>${msg.username}</b> <span style="color:#999">${time}</span>: ${msg.text}`;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    };
+
+    ws.onclose = () => {
+      const div = document.createElement("div");
+      div.textContent = "-- disconnected --";
+      log.appendChild(div);
+    };
+
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      if (!input.value) return;
+      ws.send(JSON.stringify({ text: input.value }));
+      input.value = "";
+    };
+  </script>
+</body>
+</html>
