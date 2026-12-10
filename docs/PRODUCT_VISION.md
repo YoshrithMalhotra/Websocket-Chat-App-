@@ -88,28 +88,37 @@ StreamForge should eventually grow from a message broker into a unified asynchro
 
 **Decision:** the first release focuses exclusively on managed message queues. Background jobs, event streaming and workflow orchestration are future expansions, not MVP requirements.
 
-Proposed breakdown (to confirm):
+Release 1 is built in this repository. What it includes:
 
-**In scope**
-- Queue create / configure / delete
-- Publish messages over an HTTP API
-- Consume with explicit acknowledgement and a visibility timeout (at-least-once delivery)
-- Durable storage of unacknowledged messages
-- Automatic retries with a per-queue max-attempts limit, then a dead-letter queue
-- API keys scoped to a tenant
-- Dashboard: queues, queue depth, throughput, failures, API keys
-- One SDK
-- Metering of message volume for billing
+- Queue create / configure / delete, each with an automatic dead-letter queue
+- Publish over an HTTP API, singly or in batches of 100, with optional short delays (up to 15 minutes, as in SQS)
+- Pull-based consumers with long polling, explicit acknowledgement and a visibility timeout (at-least-once delivery)
+- Durable storage of unacknowledged messages, with per-queue retention
+- Automatic retries with exponential backoff and a per-queue max-attempts limit, then the dead-letter queue; redrive back to the source queue
+- Lease extension for long-running work
+- Accounts, dashboard sessions and tenant-scoped API keys
+- Dashboard: queues, depth, throughput, failures, processing time, message browser, API keys, usage
+- SDKs for Node.js and Go, each with a worker loop
+- Metering of monthly message volume, enforced per plan
 
 **Out of scope for Release 1**
-- Background job processing, scheduled / delayed tasks
+- Background job processing and scheduled tasks (beyond short publish delays)
 - Event streaming, fan-out / pub-sub topics
 - Workflow orchestration and automation
 - Exactly-once delivery
+- Push delivery to HTTP endpoints (webhooks)
+- Billing integration (plans are set by an operator command for now)
+
+## Decisions taken for Release 1
+
+- **Delivery model:** pull-based consumers with long polling. Push delivery to HTTP endpoints, which suits serverless apps, is the strongest candidate for Release 2.
+- **Delivery guarantee:** at-least-once; consumers should be idempotent.
+- **Pricing at launch:** one primary dimension, messages published per month, with three tiers: Free (100,000), Pro ($29, 5M) and Scale ($199, 50M). Queue count and retention vary by tier; retries and dead-letter queues are free.
+- **SDKs:** Node.js first (largest share of indie and AI developers), plus Go.
+- **Storage:** a single-node SQLite store for launch; Postgres when one node is no longer enough.
 
 ## Open questions
 
-- **Differentiation:** why choose StreamForge over existing managed queues (AWS SQS, Cloudflare Queues, Upstash QStash, Google Cloud Pub/Sub)? The answer should shape the MVP.
-- **Delivery model:** pull-based consumers, push to HTTP endpoints (webhooks), or both? Push suits serverless apps; pull suits long-running workers.
-- **Pricing at launch:** pick one primary dimension (likely message volume) plus a free tier, rather than all six at once.
-- **First SDK language.**
+- **Differentiation:** why choose StreamForge over existing managed queues (AWS SQS, Cloudflare Queues, Upstash QStash, Google Cloud Pub/Sub)? The answer should shape Release 2.
+- **Python SDK:** likely the next SDK, for AI developers.
+- **Billing provider** and how upgrades are self-served.

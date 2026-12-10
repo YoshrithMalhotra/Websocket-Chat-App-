@@ -1,0 +1,4 @@
+.git
+data
+sdk/js/node_modules
+*.db*
