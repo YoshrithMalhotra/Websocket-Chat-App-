@@ -98,7 +98,7 @@ Release 1 is built in this repository. What it includes:
 - Lease extension for long-running work
 - Accounts, dashboard sessions and tenant-scoped API keys
 - Dashboard: queues, depth, throughput, failures, processing time, message browser, API keys, usage
-- SDKs for Node.js and Go, each with a worker loop
+- SDKs for Node.js, Python and Go, each with a worker loop
 - Metering of monthly message volume, enforced per plan
 
 **Out of scope for Release 1**
@@ -114,11 +114,10 @@ Release 1 is built in this repository. What it includes:
 - **Delivery model:** pull-based consumers with long polling. Push delivery to HTTP endpoints, which suits serverless apps, is the strongest candidate for Release 2.
 - **Delivery guarantee:** at-least-once; consumers should be idempotent.
 - **Pricing at launch:** one primary dimension, messages published per month, with three tiers: Free (100,000), Pro ($29, 5M) and Scale ($199, 50M). Queue count and retention vary by tier; retries and dead-letter queues are free.
-- **SDKs:** Node.js first (largest share of indie and AI developers), plus Go.
+- **SDKs:** Node.js first (largest share of indie developers), Python (AI developers) and Go.
 - **Storage:** a single-node SQLite store for launch; Postgres when one node is no longer enough.
 
 ## Open questions
 
 - **Differentiation:** why choose StreamForge over existing managed queues (AWS SQS, Cloudflare Queues, Upstash QStash, Google Cloud Pub/Sub)? The answer should shape Release 2.
-- **Python SDK:** likely the next SDK, for AI developers.
 - **Billing provider** and how upgrades are self-served.

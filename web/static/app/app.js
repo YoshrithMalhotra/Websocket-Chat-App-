@@ -622,6 +622,18 @@ await emails.publish({ to: "ana@example.com", template: "welcome" });
 emails.consume(async (msg) => {
   await sendEmail(msg.body.to, msg.body.template);
 }, { concurrency: 5 });`)}
+    ${block("Or in Python (pip install ./sdk/python)", `from streamforge import StreamForge
+
+sf = StreamForge()  # reads STREAMFORGE_URL and STREAMFORGE_API_KEY
+emails = sf.queue("emails")
+
+emails.publish({"to": "ana@example.com", "template": "welcome"})
+
+# Return to acknowledge; raise to retry with backoff
+def handle(msg):
+    send_email(msg.body["to"], msg.body["template"])
+
+emails.consume(handle, concurrency=5)`)}
     ${block("Or in Go", `import "github.com/YoshrithMalhotra/streamforge/sdk/go/streamforge"
 
 client := streamforge.New(os.Getenv("STREAMFORGE_API_KEY"))

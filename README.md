@@ -13,6 +13,7 @@ StreamForge is a managed message queue: create queues, publish JSON messages, an
 | Server: broker, HTTP API, accounts and API keys | `cmd/streamforge`, `internal/` |
 | Developer dashboard and landing page | `web/static` (embedded in the server binary) |
 | Node.js SDK | [`sdk/js`](sdk/js/README.md) |
+| Python SDK | [`sdk/python`](sdk/python/README.md) |
 | Go SDK | [`sdk/go/streamforge`](sdk/go/README.md) |
 | HTTP API reference | [`docs/API.md`](docs/API.md) |
 
@@ -24,7 +25,7 @@ Requires Go 1.24+.
 go run ./cmd/streamforge
 ```
 
-Open http://localhost:8080, create an account, then create an API key and a queue. The **Quickstart** page in the dashboard has copy-paste examples for curl, Node.js and Go.
+Open http://localhost:8080, create an account, then create an API key and a queue. The **Quickstart** page in the dashboard has copy-paste examples for curl, Node.js, Python and Go.
 
 Or with Docker:
 
@@ -88,6 +89,7 @@ The server is a single process with a local database. That keeps operations simp
 ```sh
 go test -race ./...                 # broker, API and Go SDK tests
 cd sdk/js && npm test               # Node.js SDK tests against a real server
+cd sdk/python && python -m unittest # Python SDK tests against a real server
 ```
 
 CI runs both on every push (`.github/workflows/ci.yml`).

@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
       - name: Check formatting
         run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
       - name: Vet
@@ -27,3 +30,6 @@ jobs:
       - name: Node.js SDK tests
         working-directory: sdk/js
         run: STREAMFORGE_BIN=$GITHUB_WORKSPACE/streamforge npm test
+      - name: Python SDK tests
+        working-directory: sdk/python
+        run: STREAMFORGE_BIN=$GITHUB_WORKSPACE/streamforge python -m unittest -v

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "streamforge"
+version = "0.1.0"
+description = "Python SDK for StreamForge managed message queues"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["queue", "message-queue", "background-jobs", "streamforge"]
+dependencies = []
+
+[tool.setuptools]
+packages = ["streamforge"]
+
+[tool.setuptools.package-data]
+streamforge = ["py.typed"]
