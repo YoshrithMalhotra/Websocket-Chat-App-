@@ -1,1 +1,83 @@
-<!doctype html><title>StreamForge</title>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StreamForge: managed message queues for developers</title>
+  <meta name="description" content="StreamForge is a managed message queue. Publish, consume, retry and dead-letter messages with a simple HTTP API and SDKs, without running a broker.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/landing.css">
+  <script type="module" src="/landing.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap row">
+      <a class="logo" href="/"><span class="logo-mark">S</span>StreamForge</a>
+      <span class="spacer"></span>
+      <a href="#features" class="nav">Features</a>
+      <a href="#pricing" class="nav">Pricing</a>
+      <a href="/app/#/login" class="nav">Log in</a>
+      <a href="/app/#/signup" class="btn btn-primary">Start free</a>
+    </div>
+  </header>
+
+  <section class="hero wrap">
+    <div>
+      <span class="badge badge-accent">Managed message queues</span>
+      <h1>Build applications.<br>We'll handle the messaging infrastructure.</h1>
+      <p class="lede">StreamForge gives your app durable queues, automatic retries and dead-letter queues through one simple API, so background work like emails, payments, file processing and AI jobs runs reliably without a broker to operate.</p>
+      <div class="row cta">
+        <a href="/app/#/signup" class="btn btn-primary btn-lg">Create a free account</a>
+        <a href="#how" class="btn btn-lg">See how it works</a>
+      </div>
+      <p class="faint small">Free plan: 100,000 messages a month. No credit card.</p>
+    </div>
+    <pre class="hero-code"><code><span class="c">// producer.js</span>
+<span class="k">await</span> sf.queue(<span class="s">"emails"</span>).publish({
+  to: <span class="s">"ana@example.com"</span>,
+  template: <span class="s">"welcome"</span>,
+});
+
+<span class="c">// worker.js: return to acknowledge, throw to retry</span>
+sf.queue(<span class="s">"emails"</span>).consume(<span class="k">async</span> (msg) =&gt; {
+  <span class="k">await</span> sendEmail(msg.body);
+}, { concurrency: <span class="n">10</span> });</code></pre>
+  </section>
+
+  <section id="features" class="wrap section">
+    <h2 class="section-title">Everything a production queue needs</h2>
+    <p class="section-sub">The reliability of distributed messaging infrastructure, without the operational work.</p>
+    <div class="grid-3 features">
+      <div class="card card-pad"><h3>Durable by default</h3><p class="muted">Every message is written to disk before you get a response, and kept until a consumer acknowledges it or its retention period ends.</p></div>
+      <div class="card card-pad"><h3>At-least-once delivery</h3><p class="muted">Received messages are hidden for a visibility timeout. If a worker crashes before acknowledging, the message is delivered again.</p></div>
+      <div class="card card-pad"><h3>Automatic retries</h3><p class="muted">Failed messages come back with exponential backoff. Long jobs keep their lease while they run, so they are never processed twice by accident.</p></div>
+      <div class="card card-pad"><h3>Dead-letter queues</h3><p class="muted">Messages that keep failing move to a dead-letter queue with their last error. Fix the bug, then redrive them with one click.</p></div>
+      <div class="card card-pad"><h3>Live monitoring</h3><p class="muted">Throughput, queue depth, oldest message age, processing time and failures for every queue, minute by minute.</p></div>
+      <div class="card card-pad"><h3>Simple API and SDKs</h3><p class="muted">Plain JSON over HTTPS with long polling, plus SDKs for Node.js and Go with a worker loop built in.</p></div>
+    </div>
+  </section>
+
+  <section id="how" class="wrap section">
+    <h2 class="section-title">How it works</h2>
+    <div class="grid-4 steps">
+      <div><span class="step">1</span><h3>Create a queue</h3><p class="muted">From the dashboard or API. A dead-letter queue is created with it.</p></div>
+      <div><span class="step">2</span><h3>Publish</h3><p class="muted">Send any JSON body, singly or in batches of 100, optionally delayed.</p></div>
+      <div><span class="step">3</span><h3>Consume</h3><p class="muted">Workers long-poll for messages and lease them for a visibility timeout.</p></div>
+      <div><span class="step">4</span><h3>Acknowledge</h3><p class="muted">Ack to delete; nack or time out to retry; exhaust attempts to dead-letter.</p></div>
+    </div>
+  </section>
+
+  <section id="pricing" class="wrap section">
+    <h2 class="section-title">Simple, usage-based pricing</h2>
+    <p class="section-sub">Pay for the messages you publish. Dead-letter queues and retries are free.</p>
+    <div class="grid-3" id="plans"></div>
+  </section>
+
+  <footer class="wrap foot row">
+    <span class="logo"><span class="logo-mark">S</span>StreamForge</span>
+    <span class="spacer"></span>
+    <span class="faint">Managed messaging infrastructure for developers.</span>
+  </footer>
+</body>
+</html>

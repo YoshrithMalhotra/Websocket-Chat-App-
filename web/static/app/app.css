@@ -1,0 +1,87 @@
+/* Dashboard layout. */
+.boot { padding: 40px; }
+.shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
+.sidebar .logo { padding: 0 8px 18px; }
+.nav-link { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--text-2); font-weight: 500; }
+.nav-link:hover { background: var(--surface-2); text-decoration: none; color: var(--text); }
+.nav-link.active { background: var(--accent-soft); color: var(--accent); }
+.nav-link svg { width: 16px; height: 16px; flex: none; }
+.sidebar-foot { margin-top: auto; padding: 10px; border-top: 1px solid var(--border); font-size: 13px; }
+.sidebar-foot .email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); margin-bottom: 6px; }
+.main { padding: 28px 36px 60px; max-width: 1200px; width: 100%; }
+.page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.page-head .sub { color: var(--text-2); margin-top: 4px; }
+.crumb { color: var(--text-2); font-size: 13px; margin-bottom: 6px; display: block; }
+
+.stat { padding: 16px 18px; }
+.stat .label { font-size: 12.5px; color: var(--text-2); font-weight: 500; }
+.stat .value { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.stat .note { font-size: 12px; color: var(--text-3); }
+
+.auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.auth-card { width: 100%; max-width: 380px; padding: 28px; }
+.auth-card h1 { margin: 18px 0 6px; }
+
+.empty { padding: 40px 20px; text-align: center; color: var(--text-2); }
+.empty h3 { color: var(--text); margin-bottom: 6px; }
+
+.modal-back { position: fixed; inset: 0; background: rgba(10, 12, 18, .45); display: grid; place-items: center; padding: 20px; z-index: 50; }
+.modal { width: 100%; max-width: 480px; max-height: calc(100vh - 40px); overflow: auto; }
+.modal .card-head h2 { font-size: 16px; }
+.modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border); }
+
+.secret { display: flex; gap: 8px; align-items: stretch; }
+.secret code { flex: 1; padding: 8px 10px; word-break: break-all; font-size: 12.5px; }
+
+details.msg summary { cursor: pointer; list-style: none; display: flex; gap: 6px; align-items: baseline; }
+details.msg summary::-webkit-details-marker { display: none; }
+details.msg summary::before { content: "▸"; color: var(--text-3); font-size: 11px; }
+details.msg[open] summary::before { content: "▾"; }
+.msg-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+td:has(details.msg) { padding-top: 9px; padding-bottom: 9px; }
+.msg-body { max-height: 160px; overflow: auto; font-size: 12px; padding: 8px 10px; border-radius: 6px; white-space: pre-wrap; word-break: break-word; }
+.msg-error { color: var(--danger); font-size: 12px; margin: 4px 0 0 17px; font-family: var(--mono); white-space: pre-wrap; }
+
+.meter { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+.meter > div { height: 100%; background: var(--accent); border-radius: 999px; }
+.meter.warn > div { background: var(--warn); }
+.meter.full > div { background: var(--danger); }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.tab { padding: 8px 12px; color: var(--text-2); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; background: none; border-top: 0; border-left: 0; border-right: 0; font: inherit; }
+.tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+/* charts */
+.chart-card { padding: 16px 18px 10px; }
+.chart-title { font-weight: 600; font-size: 13.5px; }
+.chart-sub { color: var(--text-3); font-size: 12px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); margin: 8px 0 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart .axis text { fill: var(--text-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .baseline { stroke: var(--border); stroke-width: 1; }
+.chart .crosshair { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .dot { stroke: var(--surface); stroke-width: 2; }
+.tooltip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0,0,0,.12); border-radius: 8px; padding: 8px 10px; font-size: 12px; min-width: 140px; z-index: 5; }
+.tooltip .t-time { color: var(--text-2); margin-bottom: 4px; }
+.tooltip .t-row { display: flex; align-items: center; gap: 8px; }
+.tooltip .t-row i { width: 8px; height: 8px; border-radius: 2px; }
+.tooltip .t-row b { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+details.table-view { margin-top: 8px; }
+details.table-view summary { cursor: pointer; color: var(--text-2); font-size: 12.5px; }
+details.table-view .scroll { max-height: 260px; overflow: auto; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; }
+details.table-view th, details.table-view td { padding: 5px 10px; font-size: 12px; }
+
+.toast { position: fixed; bottom: 20px; right: 20px; z-index: 60; background: var(--text); color: var(--surface); padding: 10px 14px; border-radius: 8px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+
+@media (max-width: 800px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .sidebar .logo { padding: 0 8px; }
+  .sidebar-foot { margin: 0 0 0 auto; border: 0; padding: 0 8px; }
+  .main { padding: 20px 16px 40px; }
+}
