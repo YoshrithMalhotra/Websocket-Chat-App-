@@ -70,6 +70,8 @@ func (s *Server) routes() {
 
 	m.HandleFunc("GET /v1/account", s.authed(anyAuth, s.getAccount))
 	m.HandleFunc("GET /v1/usage", s.authed(anyAuth, s.getUsage))
+	m.HandleFunc("POST /v1/account/password", s.authed(sessionOnly, s.changePassword))
+	m.HandleFunc("DELETE /v1/account", s.authed(sessionOnly, s.deleteAccount))
 	m.HandleFunc("GET /v1/keys", s.authed(sessionOnly, s.listKeys))
 	m.HandleFunc("POST /v1/keys", s.authed(sessionOnly, s.createKey))
 	m.HandleFunc("DELETE /v1/keys/{id}", s.authed(sessionOnly, s.revokeKey))
@@ -293,6 +295,44 @@ func (s *Server) getAccount(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	writeJSON(w, 200, map[string]any{"account": a, "usage": u})
+	return nil
+}
+
+func (s *Server) changePassword(w http.ResponseWriter, r *http.Request) error {
+	var in struct {
+		CurrentPassword string `json:"current_password"`
+		NewPassword     string `json:"new_password"`
+	}
+	if err := decode(r, &in); err != nil {
+		return err
+	}
+	if !s.authRate.allow("auth:" + s.clientIP(r)) {
+		return errs.TooManyRequests("too many attempts; try again in a minute")
+	}
+	c, _ := r.Cookie(sessionCookie) // sessionOnly guarantees it is present
+	if err := s.accounts.ChangePassword(r.Context(), accountFrom(r.Context()).ID, in.CurrentPassword, in.NewPassword, c.Value); err != nil {
+		return err
+	}
+	w.WriteHeader(http.StatusNoContent)
+	return nil
+}
+
+func (s *Server) deleteAccount(w http.ResponseWriter, r *http.Request) error {
+	var in struct {
+		Password string `json:"password"`
+	}
+	if err := decode(r, &in); err != nil {
+		return err
+	}
+	if !s.authRate.allow("auth:" + s.clientIP(r)) {
+		return errs.TooManyRequests("too many attempts; try again in a minute")
+	}
+	if err := s.accounts.Delete(r.Context(), accountFrom(r.Context()).ID, in.Password); err != nil {
+		return err
+	}
+	http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: "", Path: "/", MaxAge: -1,
+		HttpOnly: true, Secure: s.cfg.SecureCookies, SameSite: http.SameSiteLaxMode})
+	w.WriteHeader(http.StatusNoContent)
 	return nil
 }
 

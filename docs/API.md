@@ -170,6 +170,8 @@ These use the dashboard's session cookie, not API keys, so a leaked key cannot m
 
 - `POST /v1/auth/signup` `{ "email", "password" }` · `POST /v1/auth/login` · `POST /v1/auth/logout`
 - `GET /v1/account` — the account and its usage
+- `POST /v1/account/password` `{ "current_password", "new_password" }` — signs out every other session
+- `DELETE /v1/account` `{ "password" }` — deletes the account and everything it owns
 - `GET /v1/keys` · `POST /v1/keys` `{ "name" }` (the response's `secret` is shown once) · `DELETE /v1/keys/{id}`
 
 ## Limits

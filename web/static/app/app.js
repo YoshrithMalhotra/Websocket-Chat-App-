@@ -131,6 +131,7 @@ const icons = {
   queues: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>`,
   keys: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5.5" cy="10.5" r="3"/><path d="M7.7 8.3 13.5 2.5M11.5 4.5l1.5 1.5"/></svg>`,
   usage: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 13.5h11M4.5 11V7M8 11V3.5M11.5 11V6"/></svg>`,
+  account: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.8 13.5c.8-2.4 2.8-3.6 5.2-3.6s4.4 1.2 5.2 3.6"/></svg>`,
   start: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 4.5-3 3.5 3 3.5M10.5 4.5l3 3.5-3 3.5"/></svg>`,
 };
 
@@ -146,8 +147,9 @@ function shell(active, content) {
       ${link("#/keys", "keys", "API keys")}
       ${link("#/usage", "usage", "Usage &amp; plan")}
       ${link("#/quickstart", "start", "Quickstart")}
+      ${link("#/account", "account", "Account")}
       <div class="sidebar-foot">
-        <div class="email">${esc(state.account.email)}</div>
+        <a class="email" href="#/account" title="Account settings">${esc(state.account.email)}</a>
         <button class="btn btn-sm" id="logout">Log out</button>
       </div>
     </nav>
@@ -541,6 +543,44 @@ async function usagePage() {
       </tbody></table></div></div>`);
 }
 
+// ---------- account ----------
+
+function accountPage() {
+  const main = shell("account", `<div class="page-head"><div><h1>Account</h1><div class="sub">Signed in as <b>${esc(state.account.email)}</b> since ${new Date(state.account.created_at).toLocaleDateString()}.</div></div></div>
+    <div class="stack" style="max-width:640px">
+      <form class="card card-pad" id="pw" novalidate><h2 style="margin-bottom:14px">Change password</h2><div class="err"></div>
+        <div class="field"><label for="cur">Current password</label><input id="cur" name="cur" type="password" autocomplete="current-password"></div>
+        <div class="field"><label for="next">New password</label><input id="next" name="next" type="password" autocomplete="new-password"><div class="hint">At least 10 characters. You'll stay signed in here; other sessions are signed out.</div></div>
+        <button class="btn btn-primary" type="submit">Change password</button></form>
+      <div class="card"><div class="card-head" style="border-bottom:0"><div><h2>Delete account</h2>
+        <div class="muted">Permanently delete your account, queues, messages and API keys. This cannot be undone.</div></div>
+        <button class="btn btn-danger" id="del">Delete account</button></div></div>
+    </div>`);
+  const pw = main.querySelector("#pw");
+  pw.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api("POST", "/v1/account/password", { current_password: pw.cur.value, new_password: pw.next.value });
+      pw.reset();
+      pw.querySelector(".err").innerHTML = `<div class="alert alert-success">Password changed.</div>`;
+    } catch (err) {
+      pw.querySelector(".err").innerHTML = errorBox(err);
+    }
+  };
+  main.querySelector("#del").onclick = () =>
+    modal("Delete your account?", `<p>This deletes every queue and message and revokes all API keys. Applications using StreamForge will stop working.</p>
+      <div class="field"><label for="confirm">Type <b>${esc(state.account.email)}</b> to confirm</label><input id="confirm" name="confirm" autocomplete="off"></div>
+      <div class="field"><label for="dpw">Password</label><input id="dpw" name="dpw" type="password" autocomplete="current-password"></div>`, {
+      submitLabel: "Delete account", danger: true,
+      onSubmit: async (form) => {
+        if (form.confirm.value.trim().toLowerCase() !== state.account.email.toLowerCase()) throw new Error("The email does not match.");
+        await api("DELETE", "/v1/account", { password: form.dpw.value });
+        state.account = null;
+        location.href = "/";
+      },
+    });
+}
+
 // ---------- quickstart ----------
 
 function quickstartPage() {
@@ -626,6 +666,7 @@ async function route() {
     if (page === "keys") return await keysPage();
     if (page === "usage") return await usagePage();
     if (page === "quickstart") return quickstartPage();
+    if (page === "account") return accountPage();
     if (page !== "queues") { location.hash = "#/queues"; return; }
     return await queuesPage();
   } catch (err) {

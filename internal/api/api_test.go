@@ -345,3 +345,46 @@ func TestErrorsAndStatic(t *testing.T) {
 		}
 	}
 }
+
+func TestChangePasswordAndDeleteAccount(t *testing.T) {
+	ts := newServer(t)
+	b, secret := signupWithKey(t, ts.URL, "dev@example.com")
+	other := newBrowser(t, ts.URL)
+	if code, _ := other.call("POST", "/v1/auth/login", map[string]string{"email": "dev@example.com", "password": "correct horse battery"}, false); code != 200 {
+		t.Fatal(code)
+	}
+	if code, _ := b.call("POST", "/v1/account/password", map[string]string{"current_password": "wrong one!!", "new_password": "new password 123"}, true); code != 403 {
+		t.Fatalf("wrong current password: %d", code)
+	}
+	if code, _ := b.call("POST", "/v1/account/password", map[string]string{"current_password": "correct horse battery", "new_password": "new password 123"}, true); code != 204 {
+		t.Fatalf("change password: %d", code)
+	}
+	if code, _ := b.call("GET", "/v1/account", nil, false); code != 200 {
+		t.Fatalf("own session should survive: %d", code)
+	}
+	if code, _ := other.call("GET", "/v1/account", nil, false); code != 401 {
+		t.Fatalf("other sessions should end: %d", code)
+	}
+	if code, _ := b.call("POST", "/v1/queues", map[string]string{"name": "jobs"}, true); code != 201 {
+		t.Fatal(code)
+	}
+	if code, _ := b.call("DELETE", "/v1/account", map[string]string{"password": "correct horse battery"}, true); code != 403 {
+		t.Fatalf("delete with old password: %d", code)
+	}
+	if code, _ := b.call("DELETE", "/v1/account", map[string]string{"password": "new password 123"}, true); code != 204 {
+		t.Fatalf("delete: %d", code)
+	}
+	req, _ := http.NewRequest("GET", ts.URL+"/v1/queues", nil)
+	req.Header.Set("Authorization", "Bearer "+secret)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 401 {
+		t.Fatalf("key should die with its account: %d", resp.StatusCode)
+	}
+	if code, _ := newBrowser(t, ts.URL).call("POST", "/v1/auth/signup", map[string]string{"email": "dev@example.com", "password": "correct horse battery"}, false); code != 201 {
+		t.Fatalf("email should be free again: %d", code)
+	}
+}

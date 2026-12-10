@@ -121,6 +121,54 @@ func (s *Service) Get(ctx context.Context, id string) (*Account, error) {
 	return a, nil
 }
 
+// verifyPassword checks an account's current password.
+func (s *Service) verifyPassword(ctx context.Context, accountID, password string) error {
+	var hash string
+	if err := s.db.R.QueryRowContext(ctx, `SELECT password_hash FROM accounts WHERE id = ?`, accountID).Scan(&hash); err != nil {
+		return err
+	}
+	if !checkPassword(password, hash) {
+		return errs.Forbidden("current password is incorrect")
+	}
+	return nil
+}
+
+// ChangePassword sets a new password and ends every session except keep.
+func (s *Service) ChangePassword(ctx context.Context, accountID, current, next, keepSession string) error {
+	if err := s.verifyPassword(ctx, accountID, current); err != nil {
+		return err
+	}
+	if len(next) < 10 || len(next) > 200 {
+		return errs.Invalid("new password must be 10-200 characters")
+	}
+	hash, err := hashPassword(next)
+	if err != nil {
+		return err
+	}
+	tx, err := s.db.W.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, `UPDATE accounts SET password_hash = ? WHERE id = ?`, hash, accountID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE account_id = ? AND token_hash != ?`, accountID, ids.Hash(keepSession)); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// Delete permanently deletes an account with its queues, messages, keys and sessions.
+func (s *Service) Delete(ctx context.Context, accountID, password string) error {
+	if err := s.verifyPassword(ctx, accountID, password); err != nil {
+		return err
+	}
+	// Foreign keys cascade from accounts to everything the account owns.
+	_, err := s.db.W.ExecContext(ctx, `DELETE FROM accounts WHERE id = ?`, accountID)
+	return err
+}
+
 // SetPlan changes an account's plan. Used by the admin command until billing is connected.
 func (s *Service) SetPlan(ctx context.Context, email, plan string) error {
 	if !plans.Valid(plan) {
