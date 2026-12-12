@@ -46,4 +46,4 @@ API errors raise `StreamForgeError` with `status`, `code` and `message`. Network
 
 ## Tests
 
-From `sdk/python`: `python -m unittest -v`. The tests build the server with Go, or use `STREAMFORGE_BIN`.
+From `sdk/python`: `python -m unittest -v`. The tests start a real server with `bin/streamforge` (build it first with `./mvnw package` at the repository root), or with `STREAMFORGE_BIN`.

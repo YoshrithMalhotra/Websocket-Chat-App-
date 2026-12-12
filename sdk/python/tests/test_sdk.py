@@ -1,6 +1,7 @@
 """Integration tests: start a real StreamForge server and drive it with the SDK.
 
-Uses STREAMFORGE_BIN if set, otherwise builds the server with `go build`.
+Uses STREAMFORGE_BIN if set, otherwise bin/streamforge (build the server first
+with ./mvnw package at the repository root).
 Run from sdk/python:  python -m unittest -v
 """
 
@@ -37,15 +38,12 @@ class SDKTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.dir = tempfile.mkdtemp(prefix="sf-py-")
-        binary = os.environ.get("STREAMFORGE_BIN")
-        if not binary:
-            binary = os.path.join(cls.dir, "streamforge")
-            subprocess.run(["go", "build", "-o", binary, "./cmd/streamforge"], cwd=REPO, check=True)
+        binary = os.environ.get("STREAMFORGE_BIN") or os.path.join(REPO, "bin", "streamforge")
         port = _free_port()
         cls.base = f"http://127.0.0.1:{port}"
         env = {**os.environ, "STREAMFORGE_ADDR": f"127.0.0.1:{port}", "STREAMFORGE_DB": os.path.join(cls.dir, "t.db")}
         cls.server = subprocess.Popen([binary, "serve"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        for _ in range(100):
+        for _ in range(300):  # the JVM takes a few seconds to start
             try:
                 urllib.request.urlopen(cls.base + "/healthz")
                 break

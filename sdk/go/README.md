@@ -30,3 +30,7 @@ err = emails.Consume(ctx, func(ctx context.Context, m *streamforge.Message) erro
 Lower level: `Receive`, `Message.Ack`, `Message.Nack`, `Message.RetryAfter`, `Message.Extend`, `PublishBatch`, `Purge`, `Redrive`, `ListQueues`, `DeleteQueue`. API errors are `*streamforge.APIError`; use `streamforge.IsNotFound(err)` for 404s.
 
 The client reads `STREAMFORGE_URL` when `WithBaseURL` is not given.
+
+## Tests
+
+From `sdk/go`: `go test ./...`. The tests start a real server with `bin/streamforge` (build it first with `./mvnw package` at the repository root), or with `STREAMFORGE_BIN`; without either they are skipped.

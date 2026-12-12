@@ -1,4 +1,6 @@
 .git
 data
-sdk/js/node_modules
+target
+sdk
+docs
 *.db*

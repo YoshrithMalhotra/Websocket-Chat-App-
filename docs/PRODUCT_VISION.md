@@ -115,6 +115,7 @@ Release 1 is built in this repository. What it includes:
 - **Delivery guarantee:** at-least-once; consumers should be idempotent.
 - **Pricing at launch:** one primary dimension, messages published per month, with three tiers: Free (100,000), Pro ($29, 5M) and Scale ($199, 50M). Queue count and retention vary by tier; retries and dead-letter queues are free.
 - **SDKs:** Node.js first (largest share of indie developers), Python (AI developers) and Go.
+- **Server stack:** Spring Boot on Java 21. The JVM is the home of most messaging infrastructure (Kafka, Pulsar, ActiveMQ, RabbitMQ's Java tooling), virtual threads make long polling cheap, and Spring brings a mature path to Postgres, metrics and security as the product grows.
 - **Storage:** a single-node SQLite store for launch; Postgres when one node is no longer enough.
 
 ## Open questions

@@ -1,8 +1,9 @@
 // Integration tests: start a real StreamForge server and drive it with the SDK.
-// Uses STREAMFORGE_BIN if set, otherwise builds the server with `go build`.
+// Uses STREAMFORGE_BIN if set, otherwise bin/streamforge (build the server
+// first with ./mvnw package at the repository root).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { spawn, execFileSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -23,18 +24,15 @@ const freePort = () =>
 
 before(async () => {
   dir = mkdtempSync(join(tmpdir(), "sf-js-"));
-  let bin = process.env.STREAMFORGE_BIN;
-  if (!bin) {
-    bin = join(dir, "streamforge");
-    execFileSync("go", ["build", "-o", bin, "./cmd/streamforge"], { cwd: repo, stdio: "inherit" });
-  }
+  const bin = process.env.STREAMFORGE_BIN || join(repo, "bin", "streamforge");
   const port = await freePort();
   baseUrl = `http://127.0.0.1:${port}`;
   server = spawn(bin, ["serve"], {
     env: { ...process.env, STREAMFORGE_ADDR: `127.0.0.1:${port}`, STREAMFORGE_DB: join(dir, "test.db") },
     stdio: "ignore",
   });
-  for (let i = 0; i < 100; i++) {
+  // The JVM takes a few seconds to start.
+  for (let i = 0; i < 300; i++) {
     try {
       if ((await fetch(baseUrl + "/healthz")).ok) break;
     } catch {}

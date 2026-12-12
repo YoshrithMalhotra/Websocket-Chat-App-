@@ -50,4 +50,4 @@ Errors from the API are `StreamForgeError` with `status` and `code`. Network err
 
 ## Tests
 
-`npm test` builds the server with Go and runs the SDK against it. Set `STREAMFORGE_BIN` to use a prebuilt server binary.
+`npm test` runs the SDK against a real server started with `bin/streamforge` (build it first with `./mvnw package` at the repository root). Set `STREAMFORGE_BIN` to use another launcher.

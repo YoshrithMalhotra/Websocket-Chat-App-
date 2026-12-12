@@ -1,18 +1,19 @@
-# Build a static binary (the SQLite driver is pure Go, so no cgo).
-FROM golang:1.24-alpine AS build
+# Build the server jar.
+FROM eclipse-temurin:21-jdk AS build
 WORKDIR /src
-COPY go.mod go.sum ./
-RUN go mod download
-COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/streamforge ./cmd/streamforge
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+RUN ./mvnw -B -q dependency:go-offline
+COPY src src
+RUN ./mvnw -B -q -DskipTests package
 
-FROM alpine:3.20
-RUN adduser -D -u 10001 streamforge && mkdir /data && chown streamforge /data
-COPY --from=build /out/streamforge /usr/local/bin/streamforge
+# Run it on a JRE, as an unprivileged user, with the database on a volume.
+FROM eclipse-temurin:21-jre
+RUN useradd --system --uid 10001 streamforge && mkdir /data && chown streamforge /data
+COPY --from=build /src/target/streamforge.jar /app/streamforge.jar
 USER streamforge
-ENV STREAMFORGE_DB=/data/streamforge.db PORT=8080
+ENV STREAMFORGE_DB=/data/streamforge.db PORT=8080 JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
 VOLUME /data
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1
-ENTRYPOINT ["streamforge"]
+ENTRYPOINT ["java", "-jar", "/app/streamforge.jar"]
 CMD ["serve"]

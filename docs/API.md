@@ -95,7 +95,7 @@ Or a batch of up to 100, stored atomically:
 { "max_messages": 10, "wait_seconds": 20, "visibility_timeout_seconds": 60 }
 ```
 
-All optional (defaults 1, 0, queue setting). `wait_seconds` (max 20) long-polls: the request returns as soon as a message arrives. Response:
+All optional (defaults 1, 0, queue setting). `wait_seconds` (max 20) long-polls: the request returns as soon as a message arrives. While it waits, the server sends a space about once a second to check that the client is still connected, so a long-poll response is always `200` and may begin with whitespace, which every JSON parser skips. Response:
 
 ```json
 {
